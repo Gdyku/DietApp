@@ -38,7 +38,7 @@ class UserGoal(Base):
             name="ck_user_goals_values_positive",
         ),
         CheckConstraint(
-            "meals_per_day BETWEEN 1 AND 6",
+            "meals_per_day BETWEEN 1 AND 5",
             name="ck_user_goals_meals_per_day_range",
         ),
     )

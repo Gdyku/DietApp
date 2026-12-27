@@ -1,10 +1,25 @@
 from decimal import Decimal
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, CheckConstraint, Numeric, ForeignKey, Text
+from sqlalchemy import String, CheckConstraint, Numeric, ForeignKey, Text, Column, Table
 from sqlalchemy.dialects.postgresql import JSONB
 
 from app.db import Base
 from app.models.ingredient import Ingredient
+from app.models.meal import MealType, Tag
+
+recipe_meal_types = Table(
+    "recipe_meal_types",
+    Base.metadata,
+    Column("recipe_id", ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True),
+    Column("meal_type_id", ForeignKey("meal_types.id", ondelete="CASCADE"), primary_key=True),
+)
+
+recipe_tags = Table(
+    "recipe_tags",
+    Base.metadata,
+    Column("recipe_id", ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True),
+    Column("tag_id", ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True),
+)
 
 class Recipe(Base):
     __tablename__ = "recipes"
@@ -34,6 +49,17 @@ class Recipe(Base):
         back_populates="recipe",
         cascade="all, delete-orphan",
         order_by="RecipeIngredient.position",
+    )
+    meal_types: Mapped[list[MealType]] = relationship(secondary=recipe_meal_types)
+    tags: Mapped[list[Tag]] = relationship(secondary=recipe_tags)
+    meal_types: Mapped[list[MealType]] = relationship(
+        secondary=recipe_meal_types,
+        back_populates="recipes"
+    )
+    MealType.recipes = relationship(
+        "Recipe",
+        secondary=recipe_meal_types,
+        back_populates="meal_types"
     )
 
 

@@ -16,6 +16,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 
+
 class User(Base):
     __tablename__ = "users"
 
@@ -28,6 +29,7 @@ class User(Base):
         cascade="all, delete-orphan",
         order_by="UserGoal.valid_from",
     )
+
 
 class UserGoal(Base):
     __tablename__ = "user_goals"

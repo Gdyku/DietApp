@@ -12,6 +12,7 @@ from app.models import (
     RecipeIngredient,
 )
 
+
 def make_ingredient(slug: str, name: str, kcal: str) -> Ingredient:
     ingredient = Ingredient(
         slug=slug,
@@ -23,6 +24,7 @@ def make_ingredient(slug: str, name: str, kcal: str) -> Ingredient:
     )
     ingredient.translations.append(IngredientTranslation(locale="pl", name=name))
     return ingredient
+
 
 def test_recipe_with_ingredients_is_saved_and_loaded(db):
     oats = make_ingredient("platki-owsiane", "Płatki owsiane", "379")
@@ -41,6 +43,7 @@ def test_recipe_with_ingredients_is_saved_and_loaded(db):
     assert loaded.ingredients[0].grams == Decimal("60")
     assert loaded.ingredients[0].ingredient.translations[0].name == "Płatki owsiane"
     assert loaded.servings == 1  # wartość domyślna
+
 
 def test_recipe_ingredient_with_zero_grams_is_rejected(db):
     recipe = Recipe(slug="zly-przepis")

@@ -13,6 +13,7 @@ TEST_DATABASE_URL = os.getenv(
     "postgresql+psycopg://dietapp:dietapp@localhost:5432/dietapp_test",
 )
 
+
 @pytest.fixture(scope="session")
 def engine() -> Iterator[Engine]:
     engine = create_engine(TEST_DATABASE_URL)
@@ -21,6 +22,7 @@ def engine() -> Iterator[Engine]:
     yield engine
     Base.metadata.drop_all(engine)
     engine.dispose()
+
 
 @pytest.fixture
 def db(engine: Engine) -> Iterator[Session]:

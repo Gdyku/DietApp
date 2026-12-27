@@ -1,7 +1,8 @@
 from decimal import Decimal
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, CheckConstraint, Numeric, ForeignKey, Text, Column, Table
+
+from sqlalchemy import CheckConstraint, Column, ForeignKey, Numeric, String, Table, Text
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 from app.models.ingredient import Ingredient
@@ -21,15 +22,13 @@ recipe_tags = Table(
     Column("tag_id", ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True),
 )
 
+
 class Recipe(Base):
     __tablename__ = "recipes"
     __table_args__ = (
-        CheckConstraint("servings > 0",
-        name="ck_recipes_servings_positive"
-        ),
+        CheckConstraint("servings > 0", name="ck_recipes_servings_positive"),
         CheckConstraint(
-            "min_portion > 0 AND min_portion <= max_portion",
-            name="ck_recipes_portion_range"
+            "min_portion > 0 AND min_portion <= max_portion", name="ck_recipes_portion_range"
         ),
     )
 
@@ -37,7 +36,7 @@ class Recipe(Base):
     slug: Mapped[str] = mapped_column(String(100), unique=True)
     servings: Mapped[int] = mapped_column(default=1)
     prep_minutes: Mapped[int | None]
-    #The limits for the portion multiplier within which the generator can scale a recipe.
+    # The limits for the portion multiplier within which the generator can scale a recipe.
     min_portion: Mapped[Decimal] = mapped_column(Numeric(3, 2), default=Decimal("0.70"))
     max_portion: Mapped[Decimal] = mapped_column(Numeric(3, 2), default=Decimal("1.50"))
     source: Mapped[str | None] = mapped_column(String(200))
@@ -60,13 +59,14 @@ class RecipeTranslation(Base):
     __tablename__ = "recipe_translations"
 
     recipe_id: Mapped[int] = mapped_column(
-        ForeignKey("recipes.id", ondelete="CASCADE"),
-        primary_key=True)
+        ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True
+    )
     locale: Mapped[str] = mapped_column(String(5), primary_key=True)
     name: Mapped[str] = mapped_column(String(200))
     description: Mapped[str | None] = mapped_column(Text)
     steps: Mapped[list[str]] = mapped_column(JSONB, default=list)
     recipe: Mapped[Recipe] = relationship(back_populates="translations")
+
 
 class RecipeIngredient(Base):
     __tablename__ = "recipe_ingredients"

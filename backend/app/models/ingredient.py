@@ -1,15 +1,17 @@
 import enum
-
 from decimal import Decimal
-from sqlalchemy import Numeric, UniqueConstraint, String, Enum, ForeignKey
+
+from sqlalchemy import Enum, ForeignKey, Numeric, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
+
 
 class IngredientSource(enum.StrEnum):
     CIQUAL = "ciqual"
     USDA = "usda"
     MANUAL = "manual"
+
 
 class Ingredient(Base):
     __tablename__ = "ingredients"
@@ -29,7 +31,7 @@ class Ingredient(Base):
     )
     source_id: Mapped[str | None] = mapped_column(String(50))
     source_name: Mapped[str | None] = mapped_column(String(255))
-    #Nutritional values ​​per 100 g of product.
+    # Nutritional values ​​per 100 g of product.
     kcal: Mapped[Decimal] = mapped_column(Numeric(7, 2))
     protein_g: Mapped[Decimal] = mapped_column(Numeric(7, 2))
     fat_g: Mapped[Decimal] = mapped_column(Numeric(7, 2))
@@ -39,12 +41,12 @@ class Ingredient(Base):
         back_populates="ingredient", cascade="all , delete-orphan"
     )
 
+
 class IngredientTranslation(Base):
     __tablename__ = "ingredient_translations"
 
     ingredient_id: Mapped[int] = mapped_column(
-        ForeignKey("ingredients.id", ondelete="CASCADE"),
-        primary_key = True
+        ForeignKey("ingredients.id", ondelete="CASCADE"), primary_key=True
     )
     locale: Mapped[str] = mapped_column(String(5), primary_key=True)
     name: Mapped[str] = mapped_column(String(200))

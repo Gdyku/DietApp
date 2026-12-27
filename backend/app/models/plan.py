@@ -17,6 +17,7 @@ from app.db import Base
 from app.models.meal import MealType
 from app.models.recipe import Recipe
 
+
 class MealPlan(Base):
     __tablename__ = "meal_plans"
     __table_args__ = (UniqueConstraint("user_id", "date", name="uq_meal_plans_user_id_date"),)
@@ -32,6 +33,7 @@ class MealPlan(Base):
         cascade="all, delete-orphan",
         order_by="MealPlanItem.id",
     )
+
 
 class MealPlanItem(Base):
     __tablename__ = "meal_plan_items"

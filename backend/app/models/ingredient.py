@@ -22,7 +22,8 @@ class Ingredient(Base):
             IngredientSource,
             native_enum=False,
             length=20,
-            create_contraint=True,
+            create_constraint=True,
+            name="ck_ingredients_source",
             values_callable=lambda e: [m.value for m in e],
         )
     )
@@ -46,4 +47,5 @@ class IngredientTranslation(Base):
         primary_key = True
     )
     locale: Mapped[str] = mapped_column(String(5), primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
     ingredient: Mapped[Ingredient] = relationship(back_populates="translations")

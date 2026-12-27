@@ -1,9 +1,13 @@
-import enum 
+import enum
+from typing import TYPE_CHECKING
 
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import Enum, String
 
 from app.db import Base
+
+if TYPE_CHECKING:
+    from app.models.recipe import Recipe
 
 class MealTypeCode(enum.StrEnum):
     BREAKFAST = "breakfast"
@@ -19,14 +23,18 @@ class MealType(Base):
     code: Mapped[MealTypeCode] = mapped_column(
         Enum(
             MealTypeCode,
-            narive_enum=False,
+            native_enum=False,
             length=30,
             create_constraint=True,
+            name="ck_meal_types_code",
             values_callable=lambda e: [m.value for m in e],
         ),
         unique=True,
     )
     sort_order: Mapped[int] = mapped_column(unique=True)
+    recipes: Mapped[list["Recipe"]] = relationship(
+        secondary="recipe_meal_types", back_populates="meal_types"
+    )
 
 class Tag(Base):
     __tablename__ = "tags"

@@ -50,23 +50,16 @@ class Recipe(Base):
         cascade="all, delete-orphan",
         order_by="RecipeIngredient.position",
     )
-    meal_types: Mapped[list[MealType]] = relationship(secondary=recipe_meal_types)
-    tags: Mapped[list[Tag]] = relationship(secondary=recipe_tags)
     meal_types: Mapped[list[MealType]] = relationship(
-        secondary=recipe_meal_types,
-        back_populates="recipes"
+        secondary=recipe_meal_types, back_populates="recipes"
     )
-    MealType.recipes = relationship(
-        "Recipe",
-        secondary=recipe_meal_types,
-        back_populates="meal_types"
-    )
+    tags: Mapped[list[Tag]] = relationship(secondary=recipe_tags)
 
 
 class RecipeTranslation(Base):
     __tablename__ = "recipe_translations"
 
-    recipe_id: Mapped[str] = mapped_column(
+    recipe_id: Mapped[int] = mapped_column(
         ForeignKey("recipes.id", ondelete="CASCADE"),
         primary_key=True)
     locale: Mapped[str] = mapped_column(String(5), primary_key=True)
